@@ -19,7 +19,10 @@ a{color:var(--accent2)}
 .seal{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:7px;background:var(--accent);color:#fff;font-family:var(--jp);font-size:16px}
 .menu{display:none;border:0;background:none;padding:6px;color:var(--ink);cursor:pointer}
 .menu svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round}
-.speed{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:13px}
+.voice{margin-left:auto;display:flex;gap:4px;font-size:13px}
+.voice button{border:1px solid var(--line);background:var(--paper);color:var(--ink2);border-radius:999px;padding:3px 10px;font:inherit;cursor:pointer}
+.voice button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.speed{margin-left:8px;display:flex;align-items:center;gap:4px;font-size:13px}
 .speed-l{color:var(--ink2);margin-right:4px}
 .speed button{border:1px solid var(--line);background:var(--paper);color:var(--ink2);border-radius:999px;padding:3px 10px;font:inherit;cursor:pointer}
 .speed button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}

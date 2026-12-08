@@ -19,6 +19,10 @@
   <button class="menu" id="menuBtn" type="button" aria-label="목차 열기" aria-controls="side" aria-expanded="false">
     <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
   <a class="brand" href="index.html"><span class="seal" aria-hidden="true">日</span>6개월 여행 일본어</a>
+  <div class="voice" role="group" aria-label="목소리">
+    <button type="button" data-voice="f">여성</button>
+    <button type="button" data-voice="m">남성</button>
+  </div>
   <div class="speed" role="group" aria-label="재생 속도">
     <span class="speed-l">속도</span>
     <button type="button" data-rate="0.7">느리게</button>
@@ -44,6 +48,17 @@
 <a class="side-link sub" data-s="10" href="s10.html"><span class="no">10</span>외래어 특수 표기</a>
 <a class="side-link sub" data-s="11" href="s11.html"><span class="no">11</span>혼동 글자 교차 훈련</a>
 <a class="side-link sub" data-s="12" href="s12.html"><span class="no">12</span>첫 한자 12자 + 1단계 평가</a>
+</details>
+<details class="side-phase"><summary><span class="pn">보충</span> 가타카나 집중 과정</summary>
+<a class="side-link sub" href="kt.html">과정 소개</a>
+<a class="side-link sub" href="k1.html"><span class="no">K1</span>46자 속도 읽기와 혼동 글자</a>
+<a class="side-link sub" href="k2.html"><span class="no">K2</span>외래어 변환 규칙 1: 모음 붙이기와 장음</a>
+<a class="side-link sub" href="k3.html"><span class="no">K3</span>외래어 변환 규칙 2: 줄임말과 일본식 외래어</a>
+<a class="side-link sub" href="k4.html"><span class="no">K4</span>편의점 상품명 읽기</a>
+<a class="side-link sub" href="k5.html"><span class="no">K5</span>드럭스토어·화장품 라벨</a>
+<a class="side-link sub" href="k6.html"><span class="no">K6</span>메뉴판 외래어</a>
+<a class="side-link sub" href="k7.html"><span class="no">K7</span>교통·숙소·안내 표지</a>
+<a class="side-link sub" href="k8.html"><span class="no">K8</span>상품 라벨 실전 + 가타카나 평가</a>
 </details>
 <details class="side-phase"><summary><span class="pn">2단계</span> 숫자·돈·쇼핑</summary>
 <a class="side-link sub" href="phase2.html">단계 소개</a>
@@ -136,13 +151,20 @@
 <ul>
 <li>왼쪽 목차(휴대전화에서는 왼쪽 위 메뉴 버튼)에서 단계와 회차를 고릅니다.</li>
 <li>일본어 옆의 재생 버튼을 누르면 발음을 들을 수 있습니다. 다시 누르면 멈춥니다.</li>
+<li>위쪽 <strong>여성·남성</strong> 버튼으로 목소리를 고릅니다. 일본어는 남녀의 말투·억양 차이가 있으므로 두 목소리를 번갈아 들어 보세요. 고른 목소리는 브라우저에 기억됩니다.</li>
 <li>위쪽 <strong>속도</strong> 버튼으로 느리게 들을 수 있습니다. 처음에는 '느리게'로 듣고, 익숙해지면 '보통'으로 섀도잉합니다.</li>
 <li>표 위의 <strong>표 전체 연속 듣기</strong>는 각 줄의 첫 일본어를 차례로 읽어 줍니다. 섀도잉 연습에 씁니다.</li>
 <li>퀴즈의 <strong>정답</strong>은 가려져 있습니다. 먼저 스스로 답을 떠올린 뒤 눌러서 확인합니다(인출 연습).</li>
 <li>회차 끝의 <strong>완료</strong> 버튼을 누르면 목차와 홈에 진도가 표시됩니다. 진도는 지금 쓰는 브라우저에만 저장되며, 서버로 전송되지 않습니다.</li>
 </ul>
+<h2>구성</h2>
+<ul>
+<li>1–6단계 본 과정 78회</li>
+<li><strong>가타카나 집중 과정(K1–K8)</strong>: 외래어 변환 규칙, 편의점·드럭스토어·메뉴판·교통 표지의 상품명과 외래어 읽기. 2단계(5–8주)와 나란히 주 2회 15–20분씩 진행합니다.</li>
+<li>6단계 각 회차의 빈칸 문장에는 빈칸을 채운 <strong>예시 문단(Sample)</strong>과 해석, 전체 문단 음성이 있습니다.</li>
+</ul>
 <h2>발음 음성에 대하여</h2>
-<p>모든 음성은 오픈소스 일본어 음성합성 엔진으로 자동 생성한 합성음입니다. 대부분 자연스럽지만, 다음 경우에는 실제 발음과 다를 수 있습니다.</p>
+<p>모든 음성은 무료 음성합성 소프트웨어 VOICEVOX로 자동 생성한 합성음입니다. 여성은 차분한 저음의 '<span class="jp" lang="ja">冥鳴ひまり⁠<button aria-label="발음 듣기: 冥鳴ひまり" class="play" data-a="6e9aeeeb65ba" title="발음 듣기" type="button"><svg aria-hidden="true" viewbox="0 0 16 16"><path d="M5 3.5v9l7.5-4.5z"></path></svg></button></span>', 남성은 '<span class="jp" lang="ja">玄野武宏⁠<button aria-label="발음 듣기: 玄野武宏" class="play" data-a="450483fc7a55" title="발음 듣기" type="button"><svg aria-hidden="true" viewbox="0 0 16 16"><path d="M5 3.5v9l7.5-4.5z"></path></svg></button></span>' 목소리를 쓰며, 듣기 편하도록 속도를 조금 늦췄습니다. 대부분 자연스럽지만, 다음 경우에는 실제 발음과 다를 수 있습니다.</p>
 <ul>
 <li>한자 한 글자만 따로 읽을 때(음독·훈독 중 하나만 읽습니다)</li>
 <li>고유명사, 표지판 약어, 강조된 억양</li>
@@ -151,15 +173,15 @@
 <h2>출처와 라이선스</h2>
 <ul>
 <li>교재 본문: 이 교재를 위해 새로 작성했습니다. 메뉴판·표지판·영수증 예시는 모두 연습용으로 새로 만든 가상의 예시입니다. 제도·요금 정보는 작성 시점(2026년 12월)의 공식 자료를 기준으로 했으며, 출국 전에 반드시 다시 확인하세요. 근거 자료는 '자가 점검·도구·참고문헌' 페이지에 APA 양식으로 정리했습니다.</li>
-<li>음성합성 엔진: Open JTalk (Modified BSD License), Python 바인딩 pyopenjtalk (MIT License)</li>
-<li>음성 모델: HTS Voice "Mei" (MMDAgent Project Team 배포) — Copyright (c) 2009–2013 Nagoya Institute of Technology, Department of Computer Science. <a href="https://creativecommons.org/licenses/by/3.0/">Creative Commons Attribution 3.0</a> 라이선스에 따라 사용하며, 합성한 음성 파일도 같은 조건으로 배포합니다.</li>
+<li>음성: <strong>VOICEVOX:<span class="jp" lang="ja">冥鳴ひまり⁠<button aria-label="발음 듣기: 冥鳴ひまり" class="play" data-a="6e9aeeeb65ba" title="발음 듣기" type="button"><svg aria-hidden="true" viewbox="0 0 16 16"><path d="M5 3.5v9l7.5-4.5z"></path></svg></button></span></strong>, <strong>VOICEVOX:<span class="jp" lang="ja">玄野武宏⁠<button aria-label="발음 듣기: 玄野武宏" class="play" data-a="450483fc7a55" title="발음 듣기" type="button"><svg aria-hidden="true" viewbox="0 0 16 16"><path d="M5 3.5v9l7.5-4.5z"></path></svg></button></span></strong>. <a href="https://voicevox.hiroshiba.jp/">VOICEVOX</a>(Hiroshiba)의 이용약관과 각 캐릭터 음성 라이브러리의 이용규약에 따라 크레딧을 표기하고 사용합니다. 음성 파일을 재배포하거나 다른 용도로 쓰려면 각 이용규약을 직접 확인하세요.</li>
+<li>음성합성 코어: VOICEVOX CORE (MIT License), ONNX Runtime (MIT License)</li>
 <li>형태소 사전: NAIST Japanese Dictionary (Modified BSD License)</li>
 <li>글꼴: Pretendard (SIL Open Font License 1.1)</li>
 </ul></article>
 </main>
 </div>
 <footer class="foot">
-  <p>6개월 여행 일본어 · 누구나 무료로 공부할 수 있는 독학 교재 · 음성: Open JTalk 합성음 · <a href="about.html">출처와 라이선스</a></p>
+  <p>6개월 여행 일본어 · 누구나 무료로 공부할 수 있는 독학 교재 · 음성: VOICEVOX:冥鳴ひまり · VOICEVOX:玄野武宏 · <a href="about.html">출처와 라이선스</a></p>
 </footer>
 <script src="app.js"></script>
 </body>

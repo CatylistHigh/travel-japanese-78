@@ -19,6 +19,10 @@
   <button class="menu" id="menuBtn" type="button" aria-label="목차 열기" aria-controls="side" aria-expanded="false">
     <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
   <a class="brand" href="index.html"><span class="seal" aria-hidden="true">日</span>6개월 여행 일본어</a>
+  <div class="voice" role="group" aria-label="목소리">
+    <button type="button" data-voice="f">여성</button>
+    <button type="button" data-voice="m">남성</button>
+  </div>
   <div class="speed" role="group" aria-label="재생 속도">
     <span class="speed-l">속도</span>
     <button type="button" data-rate="0.7">느리게</button>
@@ -44,6 +48,17 @@
 <a class="side-link sub" data-s="10" href="s10.html"><span class="no">10</span>외래어 특수 표기</a>
 <a class="side-link sub" data-s="11" href="s11.html"><span class="no">11</span>혼동 글자 교차 훈련</a>
 <a class="side-link sub" data-s="12" href="s12.html"><span class="no">12</span>첫 한자 12자 + 1단계 평가</a>
+</details>
+<details class="side-phase"><summary><span class="pn">보충</span> 가타카나 집중 과정</summary>
+<a class="side-link sub" href="kt.html">과정 소개</a>
+<a class="side-link sub" href="k1.html"><span class="no">K1</span>46자 속도 읽기와 혼동 글자</a>
+<a class="side-link sub" href="k2.html"><span class="no">K2</span>외래어 변환 규칙 1: 모음 붙이기와 장음</a>
+<a class="side-link sub" href="k3.html"><span class="no">K3</span>외래어 변환 규칙 2: 줄임말과 일본식 외래어</a>
+<a class="side-link sub" href="k4.html"><span class="no">K4</span>편의점 상품명 읽기</a>
+<a class="side-link sub" href="k5.html"><span class="no">K5</span>드럭스토어·화장품 라벨</a>
+<a class="side-link sub" href="k6.html"><span class="no">K6</span>메뉴판 외래어</a>
+<a class="side-link sub" href="k7.html"><span class="no">K7</span>교통·숙소·안내 표지</a>
+<a class="side-link sub" href="k8.html"><span class="no">K8</span>상품 라벨 실전 + 가타카나 평가</a>
 </details>
 <details class="side-phase"><summary><span class="pn">2단계</span> 숫자·돈·쇼핑</summary>
 <a class="side-link sub" href="phase2.html">단계 소개</a>
@@ -151,7 +166,7 @@
     <li><b>④ 출력</b> 섀도잉과 역할극으로 직접 말한다</li>
     <li><b>⑤ 퀴즈</b> 답을 가린 채 풀고, 눌러서 정답을 확인한다</li>
   </ol>
-  <p class="tip">재생 버튼 <span class="inline-play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M5 3.5v9l7.5-4.5z"/></svg></span> 을 누르면 그 일본어를 읽어 줍니다. 위쪽 <b>속도</b>에서 느리게 들을 수 있고, 표 위의 <b>표 전체 연속 듣기</b>로 섀도잉을 할 수 있습니다. 회차를 마치면 아래쪽의 <b>완료</b> 버튼을 눌러 진도를 기록하세요(이 브라우저에만 저장됩니다).</p>
+  <p class="tip">재생 버튼 <span class="inline-play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M5 3.5v9l7.5-4.5z"/></svg></span> 을 누르면 그 일본어를 읽어 줍니다. 위쪽 <b>여성·남성</b> 버튼으로 목소리를 고르고, <b>속도</b>에서 느리게 들을 수 있고, 표 위의 <b>표 전체 연속 듣기</b>로 섀도잉을 할 수 있습니다. 회차를 마치면 아래쪽의 <b>완료</b> 버튼을 눌러 진도를 기록하세요(이 브라우저에만 저장됩니다).</p>
 </section>
 <section>
   <h2>6단계 로드맵</h2>
@@ -161,6 +176,11 @@
   <p class="pc-f">가나 92자 · 한자 12자 · 생존 표현 20개</p>
   <p class="pc-g"><span>통과 기준</span> 가나 표 60초 90% · 편의점 역할극 완주</p>
   <div class="pc-bar" data-from="1" data-to="12"><i></i></div>
+</a><a class="phase-card" href="kt.html">
+  <div class="pc-top"><span class="pc-n">보충</span><span class="pc-w">5–8주 병행 · K1–K8</span></div>
+  <h3>가타카나 집중 과정</h3>
+  <p class="pc-f">외래어 변환 규칙 · 편의점·드럭스토어·메뉴판 상품명 읽기</p>
+  <p class="pc-g"><span>통과 기준</span> 처음 보는 상품명 20개 중 16개 읽기</p>
 </a><a class="phase-card" href="phase2.html">
   <div class="pc-top"><span class="pc-n">2단계</span><span class="pc-w">5–8주 · 13–24회</span></div>
   <h3>숫자·돈·쇼핑</h3>
@@ -196,7 +216,7 @@
 </main>
 </div>
 <footer class="foot">
-  <p>6개월 여행 일본어 · 누구나 무료로 공부할 수 있는 독학 교재 · 음성: Open JTalk 합성음 · <a href="about.html">출처와 라이선스</a></p>
+  <p>6개월 여행 일본어 · 누구나 무료로 공부할 수 있는 독학 교재 · 음성: VOICEVOX:冥鳴ひまり · VOICEVOX:玄野武宏 · <a href="about.html">출처와 라이선스</a></p>
 </footer>
 <script src="app.js"></script>
 </body>

@@ -2,8 +2,8 @@
 """여행 일본어 78회 교재 사이트 빌더.
 
 content/book.md 를 읽어 dist/ 에 정적 사이트를 만든다.
-모든 일본어 구간에 재생 버튼을 달고, 음원은 Open JTalk(pyopenjtalk)로 생성해
-dist/audio/ 에 mp3로 저장한다(이미 있는 파일은 다시 만들지 않는다).
+모든 일본어 구간에 재생 버튼을 달고, 음원은 VOICEVOX(여성 冥鳴ひまり·남성 玄野武宏)로 생성해
+dist/audio/f, dist/audio/m 에 mp3로 저장한다(이미 있는 파일은 다시 만들지 않는다).
 
 사용법: python3 build.py            # 사이트 + 음원
         python3 build.py --no-audio # 음원 생성 생략
@@ -79,10 +79,10 @@ def strip_rules(md):
     return md
 
 
-def split_sessions(lines):
+def split_sessions(lines, pat=r"^### 제(\d+)회 · (.*)$"):
     intro, sessions, cur = [], [], None
     for l in lines:
-        m = re.match(r"^### 제(\d+)회 · (.*)$", l)
+        m = re.match(pat, l)
         if m:
             cur = {"no": int(m.group(1)), "title": m.group(2).strip(), "lines": []}
             sessions.append(cur)
@@ -209,58 +209,29 @@ def md_to_html(md, bucket, letter_mode=False):
 
 # ---------------------------------------------------------------- 음원 생성
 
+VOICE_DIRS = ("f", "m")   # f: 冥鳴ひまり, m: 玄野武宏 (VOICEVOX)
+
+
 def make_audio(bucket):
+    """VOICEVOX로 남녀 음원을 만든다(voicegen.py). 이미 있는 파일은 건너뛴다."""
     os.makedirs(AUDIO, exist_ok=True)
-    for f in os.listdir(AUDIO):
-        if f.endswith(".mp3") and f[:-4] not in bucket:
+    for f in os.listdir(AUDIO):            # 예전 단일 음성(Open JTalk) 파일 정리
+        if f.endswith(".mp3"):
             os.remove(os.path.join(AUDIO, f))
-    todo = {k: v for k, v in bucket.items()
-            if not os.path.exists(os.path.join(AUDIO, k + ".mp3"))}
-    print(f"음원: 전체 {len(bucket)}개, 새로 만들 것 {len(todo)}개")
-    if not todo:
-        return
-    import numpy as np
-    import pyopenjtalk
-    import wave
+    for v in VOICE_DIRS:
+        d = os.path.join(AUDIO, v)
+        os.makedirs(d, exist_ok=True)
+        for f in os.listdir(d):
+            if f.endswith(".mp3") and f[:-4] not in bucket:
+                os.remove(os.path.join(d, f))
+    bj = os.path.join(ROOT, ".bucket.json")
+    json.dump(bucket, open(bj, "w", encoding="utf-8"), ensure_ascii=False)
+    subprocess.run([sys.executable, os.path.join(ROOT, "voicegen.py"), bj, AUDIO], check=True)
 
-    tmp = os.path.join(ROOT, ".tmp_wav")
-    os.makedirs(tmp, exist_ok=True)
-    failed = []
-    wavs = []
-    for i, (k, t) in enumerate(sorted(todo.items())):
-        try:
-            labels = pyopenjtalk.extract_fullcontext(t)
-            if len(labels) <= 2:
-                failed.append((t, "no phoneme"))
-                continue
-            x, sr = pyopenjtalk.tts(t)
-        except Exception as e:  # noqa
-            failed.append((t, str(e)))
-            continue
-        if len(x) < sr * 0.15:
-            failed.append((t, "too short"))
-            continue
-        x = np.clip(x, -32768, 32767).astype(np.int16)
-        pad = np.zeros(int(sr * 0.08), dtype=np.int16)
-        x = np.concatenate([pad, x, pad])
-        p = os.path.join(tmp, k + ".wav")
-        with wave.open(p, "wb") as w:
-            w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
-            w.writeframes(x.tobytes())
-        wavs.append(k)
-        if i % 500 == 0:
-            print(f"  합성 {i}/{len(todo)}")
 
-    def enc(k):
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", os.path.join(tmp, k + ".wav"),
-                        "-ac", "1", "-ar", "24000", "-af", "loudnorm=I=-18:TP=-2",
-                        "-c:a", "libmp3lame", "-b:a", "48k", os.path.join(AUDIO, k + ".mp3")],
-                       check=True)
-    with ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as ex:
-        list(ex.map(enc, wavs))
-    shutil.rmtree(tmp, ignore_errors=True)
-    if failed:
-        print("합성 실패:", failed[:20], "…" if len(failed) > 20 else "")
+def has_audio(k):
+    return all(os.path.exists(os.path.join(AUDIO, v, k + ".mp3")) for v in VOICE_DIRS)
+
 
 # ---------------------------------------------------------------- 페이지 틀
 
@@ -269,6 +240,16 @@ def nav_html(phases, current):
            f'<a class="side-link{" on" if current=="index" else ""}" href="index.html">홈</a>',
            f'<a class="side-link{" on" if current=="guide" else ""}" href="guide.html">과정 안내·학습 원리</a>']
     for ph in phases:
+        if ph["n"] == 2 and KATA:
+            k_open = current in ("kt",) or current.startswith("k") and current[1:].isdigit()
+            out.append(f'<details class="side-phase"{" open" if k_open else ""}><summary>'
+                       f'<span class="pn">보충</span> 가타카나 집중 과정</summary>')
+            out.append(f'<a class="side-link sub{" on" if current=="kt" else ""}" href="kt.html">과정 소개</a>')
+            for s in KATA:
+                key = f"k{s['no']}"
+                out.append(f'<a class="side-link sub{" on" if current==key else ""}" href="{key}.html">'
+                           f'<span class="no">K{s["no"]}</span>{html.escape(s["title"])}</a>')
+            out.append("</details>")
         open_ = any(current == f"s{s['no']:02d}" for s in ph["sessions"]) or current == f"p{ph['n']}"
         out.append(f'<details class="side-phase"{" open" if open_ else ""}><summary>'
                    f'<span class="pn">{ph["n"]}단계</span> {html.escape(ph["name"])}</summary>')
@@ -307,6 +288,10 @@ def page(title, body, nav, desc=None, extra_head=""):
   <button class="menu" id="menuBtn" type="button" aria-label="목차 열기" aria-controls="side" aria-expanded="false">
     <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
   <a class="brand" href="index.html"><span class="seal" aria-hidden="true">日</span>{SITE_TITLE}</a>
+  <div class="voice" role="group" aria-label="목소리">
+    <button type="button" data-voice="f">여성</button>
+    <button type="button" data-voice="m">남성</button>
+  </div>
   <div class="speed" role="group" aria-label="재생 속도">
     <span class="speed-l">속도</span>
     <button type="button" data-rate="0.7">느리게</button>
@@ -321,7 +306,7 @@ def page(title, body, nav, desc=None, extra_head=""):
 </main>
 </div>
 <footer class="foot">
-  <p>{SITE_TITLE} · 누구나 무료로 공부할 수 있는 독학 교재 · 음성: Open JTalk 합성음 · <a href="about.html">출처와 라이선스</a></p>
+  <p>{SITE_TITLE} · 누구나 무료로 공부할 수 있는 독학 교재 · 음성: VOICEVOX:冥鳴ひまり · VOICEVOX:玄野武宏 · <a href="about.html">출처와 라이선스</a></p>
 </footer>
 <script src="app.js"></script>
 </body>
@@ -329,7 +314,12 @@ def page(title, body, nav, desc=None, extra_head=""):
 
 # ---------------------------------------------------------------- 빌드
 
+KATA = []
+KATA_INTRO = ""
+
+
 def build(do_audio=True):
+    global KATA_INTRO
     chunks = load_book()
     bucket = {}
     guide, phases, tools = [], [], []
@@ -337,6 +327,10 @@ def build(do_audio=True):
         t = c["title"]
         m = re.match(r"^(\d+)\.", t)
         num = int(m.group(1)) if m else None
+        if t.startswith("7-1"):
+            KATA_INTRO, ks = split_sessions(c["lines"], r"^### 가타카나 K(\d+) · (.*)$")
+            KATA.extend(ks)
+            continue
         if num is not None and num <= 6:
             guide.append(c)
         elif num is not None and 7 <= num <= 12:
@@ -373,6 +367,13 @@ def build(do_audio=True):
   <p class="pc-g"><span>통과 기준</span> {html.escape(' · '.join(ph['gate']))}</p>
   <div class="pc-bar" data-from="{first}" data-to="{ph['sessions'][-1]['no']}"><i></i></div>
 </a>""")
+    if KATA:
+        cards.insert(1, f"""<a class="phase-card" href="kt.html">
+  <div class="pc-top"><span class="pc-n">보충</span><span class="pc-w">5–8주 병행 · K1–K8</span></div>
+  <h3>가타카나 집중 과정</h3>
+  <p class="pc-f">외래어 변환 규칙 · 편의점·드럭스토어·메뉴판 상품명 읽기</p>
+  <p class="pc-g"><span>통과 기준</span> 처음 보는 상품명 20개 중 16개 읽기</p>
+</a>""")
     home = f"""
 <section class="hero">
   <p class="eyebrow">주 3회 · 1회 60분 · 26주 · 78회</p>
@@ -394,7 +395,7 @@ def build(do_audio=True):
     <li><b>④ 출력</b> 섀도잉과 역할극으로 직접 말한다</li>
     <li><b>⑤ 퀴즈</b> 답을 가린 채 풀고, 눌러서 정답을 확인한다</li>
   </ol>
-  <p class="tip">재생 버튼 <span class="inline-play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M5 3.5v9l7.5-4.5z"/></svg></span> 을 누르면 그 일본어를 읽어 줍니다. 위쪽 <b>속도</b>에서 느리게 들을 수 있고, 표 위의 <b>표 전체 연속 듣기</b>로 섀도잉을 할 수 있습니다. 회차를 마치면 아래쪽의 <b>완료</b> 버튼을 눌러 진도를 기록하세요(이 브라우저에만 저장됩니다).</p>
+  <p class="tip">재생 버튼 <span class="inline-play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M5 3.5v9l7.5-4.5z"/></svg></span> 을 누르면 그 일본어를 읽어 줍니다. 위쪽 <b>여성·남성</b> 버튼으로 목소리를 고르고, <b>속도</b>에서 느리게 들을 수 있고, 표 위의 <b>표 전체 연속 듣기</b>로 섀도잉을 할 수 있습니다. 회차를 마치면 아래쪽의 <b>완료</b> 버튼을 눌러 진도를 기록하세요(이 브라우저에만 저장됩니다).</p>
 </section>
 <section>
   <h2>6단계 로드맵</h2>
@@ -420,6 +421,31 @@ def build(do_audio=True):
 <h2>회차 목록</h2><ol class="sess-list">{lis}</ol>
 </article>"""
         write(f"phase{ph['n']}.html", page(f"{ph['n']}단계 {ph['name']} — {SITE_TITLE}", body, nav_html(phases, f"p{ph['n']}")))
+
+    # 가타카나 집중 과정
+    if KATA:
+        lis = "".join(f'<li><a href="k{s["no"]}.html"><span class="no">K{s["no"]}</span> {html.escape(s["title"])}</a></li>' for s in KATA)
+        body = f"""<article class="doc">
+<p class="eyebrow">보충 과정 · 2단계(5–8주)와 병행 · K1–K8</p>
+<h1>가타카나 집중 과정: 외래어·상품명 읽기</h1>
+{md_to_html(KATA_INTRO, bucket)}
+<h2>회차 목록</h2><ol class="sess-list">{lis}</ol>
+</article>"""
+        write("kt.html", page(f"가타카나 집중 과정 — {SITE_TITLE}", body, nav_html(phases, "kt")))
+        for i, s in enumerate(KATA):
+            prev = KATA[i - 1] if i > 0 else None
+            nxt = KATA[i + 1] if i + 1 < len(KATA) else None
+            pager = '<nav class="pager" aria-label="회차 이동">'
+            pager += (f'<a class="prev" href="k{prev["no"]}.html"><small>이전</small>K{prev["no"]} · {html.escape(prev["title"])}</a>' if prev else '<a class="prev" href="kt.html"><small>이전</small>과정 소개</a>')
+            pager += (f'<a class="next" href="k{nxt["no"]}.html"><small>다음</small>K{nxt["no"]} · {html.escape(nxt["title"])}</a>' if nxt else '<a class="next" href="phase2.html"><small>다음</small>2단계로</a>')
+            pager += "</nav>"
+            body = f"""<article class="doc session">
+<p class="eyebrow"><a href="kt.html">보충 · 가타카나 집중 과정</a></p>
+<h1><span class="h-no">K{s['no']}</span>{html.escape(s['title'])}</h1>
+{md_to_html(s['md'], bucket)}
+{pager}
+</article>"""
+            write(f"k{s['no']}.html", page(f"가타카나 K{s['no']} {s['title']} — {SITE_TITLE}", body, nav_html(phases, f"k{s['no']}")))
 
     # 회차
     for i, s in enumerate(all_sessions):
@@ -457,9 +483,11 @@ def build(do_audio=True):
     if UNCOVERED:
         print("읽기 미지정 단독 한자:", " ".join(sorted(UNCOVERED)))
     print(f"페이지 생성 완료: 회차 {len(all_sessions)}개, 일본어 구간 {len(bucket)}개")
-    if do_audio:
-        make_audio(bucket)
-    missing = [k for k in bucket if not os.path.exists(os.path.join(AUDIO, k + ".mp3"))]
+    json.dump(bucket, open(os.path.join(ROOT, ".bucket.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    if not do_audio:
+        return
+    make_audio(bucket)
+    missing = [k for k in bucket if not has_audio(k)]
     write("missing.json", json.dumps(sorted(KNOWN_MISSING | set(missing))))
     print(f"음원 없는 구간: {len(missing)}개")
     if missing and "--second" not in sys.argv:

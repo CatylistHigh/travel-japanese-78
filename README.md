@@ -8,13 +8,13 @@
 - `content/kanji_readings.tsv` — 한자 낱자를 읽을 때 쓰는 읽기 지정표
 - `content/about.md` — 사이트 소개·라이선스
 - `assets/` — CSS, JS, 파비콘
-- `build.py` — 원고를 `dist/`의 정적 HTML로 바꾸고, 일본어 구간마다 Open JTalk로 mp3 음원을 만든다
+- `build.py` — 원고를 `dist/`의 정적 HTML로 바꾸고, 일본어 구간마다 `voicegen.py`(VOICEVOX)로 여성(`audio/f`)·남성(`audio/m`) mp3 음원을 만든다
 - `dist/` — 배포되는 결과물(Netlify가 이 폴더를 그대로 공개한다)
 
 ## 다시 빌드하기
 
 ```bash
-pip install markdown beautifulsoup4 pyopenjtalk numpy
+pip install markdown beautifulsoup4 pyopenjtalk numpy voicevox_core  # VOICEVOX core wheel, onnxruntime, 1.vvm·4.vvm 은 VOICEVOX_DIR 에 둔다
 python3 build.py            # 페이지 + 새로 필요한 음원만 생성
 python3 build.py --no-audio # 페이지만
 ```
@@ -23,5 +23,5 @@ ffmpeg(libmp3lame)가 필요합니다. 이미 있는 음원은 다시 만들지 
 
 ## 라이선스
 
-- 음성 모델: HTS Voice "Mei" © 2009–2013 Nagoya Institute of Technology, CC BY 3.0. 합성 음성 파일도 같은 조건으로 배포합니다.
-- 음성합성: Open JTalk (Modified BSD), pyopenjtalk (MIT)
+- 음성: VOICEVOX:冥鳴ひまり, VOICEVOX:玄野武宏 — VOICEVOX 이용약관과 각 음성 라이브러리 이용규약에 따른 크레딧 표기
+- 음성합성: VOICEVOX CORE (MIT), ONNX Runtime (MIT), OpenJTalk 사전 (Modified BSD)

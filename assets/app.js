@@ -9,6 +9,15 @@
   var audio = new Audio();
   audio.preload = "none";
   var rate = store.get("jp-rate", 1);
+  var voice = store.get("jp-voice", "f");
+  function setVoice(v){
+    voice = v; store.set("jp-voice", v);
+    document.querySelectorAll(".voice button").forEach(function(b){
+      var on = b.dataset.voice === v;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
   var current = null, queue = [], queueBtn = null;
 
   function setRate(r){
@@ -27,7 +36,7 @@
     current = btn;
     btn.classList.add("playing");
     btn.parentNode.classList.add("speaking");
-    audio.src = "audio/" + btn.dataset.a + ".mp3";
+    audio.src = "audio/" + voice + "/" + btn.dataset.a + ".mp3";
     audio.playbackRate = rate;
     if ("preservesPitch" in audio) audio.preservesPitch = true;
     audio.onended = function(){ clearPlaying(); if (onEnd) setTimeout(onEnd, 450); };
@@ -67,6 +76,8 @@
       queueBtn = all; all.classList.add("on"); all.textContent = "■ 연속 듣기 멈추기";
       next(); return;
     }
+    var vb = e.target.closest(".voice button");
+    if (vb){ setVoice(vb.dataset.voice); return; }
     var sp = e.target.closest(".speed button");
     if (sp){ setRate(parseFloat(sp.dataset.rate)); audio.playbackRate = rate; return; }
     var ans = e.target.closest(".answer");
@@ -77,6 +88,7 @@
     if (ans && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); ans.classList.add("shown"); }
   });
   setRate(rate);
+  setVoice(voice);
 
   /* ---------- 모바일 목차 ---------- */
   var menuBtn = document.getElementById("menuBtn");
